@@ -1,0 +1,43 @@
+# Syncro
+
+App de escalas da equipe de música: React + Vite + TypeScript, Tailwind e Supabase.
+
+## Rodar localmente
+
+```bash
+npm install
+cp .env.example .env   # preencha a URL e a chave publicável do Supabase
+npm run dev
+```
+
+Abra http://localhost:5173. Use só a chave **publicável** (`sb_publishable_...`); a segurança fica nas políticas RLS do banco.
+
+## Telas
+
+| Rota | Quem vê | O que faz |
+|---|---|---|
+| `/login` | todos | Entrar, criar conta (com nome) e recuperar senha |
+| `/` | logado | Minhas escalas: confirmar ou recusar; ver a equipe do evento |
+| `/indisponibilidades` | logado | Cadastrar e remover períodos em que não pode tocar |
+| `/admin/eventos` | admin | Criar eventos e ver o resumo de confirmações |
+| `/admin/eventos/:id` | admin | Editar/excluir evento e montar a escala por função, com aviso de indisponibilidade |
+| `/admin/equipe` | admin | Atribuir funções às pessoas, tornar admin, desativar |
+| `/admin/funcoes` | admin | Cadastrar, renomear e excluir funções |
+
+As rotas de admin só escondem as telas; quem garante as permissões é o RLS (`public.is_admin()`).
+
+## Banco
+
+O schema está em `supabase/migrations/`. Para regenerar os tipos depois de mudar o banco:
+
+```bash
+npx supabase login
+npm run gen:types
+```
+
+## Primeiro uso
+
+1. Entre com a conta de admin.
+2. Cadastre as funções em **Funções** (Violão, Bateria, Vocal…).
+3. Peça para a equipe criar conta e atribua as funções em **Equipe**.
+4. Crie um evento e escale as pessoas.
