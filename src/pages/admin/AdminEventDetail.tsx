@@ -5,6 +5,7 @@ import type { Tables } from '../../lib/database.types'
 import { formatDate, formatDateTime, isoToLocalDate, localInputToIso } from '../../lib/format'
 import { Empty, ErrorBox, PageHeader, Sheet, StatusBadge } from '../../components/ui'
 import { ChevronLeftIcon } from '../../components/icons'
+import Setlist from '../../components/Setlist'
 import { Loading } from '../../components/Guards'
 
 type Assigned = {
@@ -194,6 +195,10 @@ export default function AdminEventDetail() {
       </Sheet>
 
       {event.description && <p className="mb-6 text-sm text-slate-700">{event.description}</p>}
+
+      <div className="mb-8">
+        <Setlist eventId={event.id} canEdit />
+      </div>
 
       <h2 className="mb-3 text-lg font-semibold">Escala</h2>
       <form onSubmit={add} className="card mb-4">

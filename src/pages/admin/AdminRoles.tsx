@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { Empty, ErrorBox, PageHeader } from '../../components/ui'
 import { Loading } from '../../components/Guards'
 
-type RoleRow = { id: string; name: string; responsibilities: { count: number }[] }
+type RoleRow = { id: string; name: string; can_manage_setlist: boolean; responsibilities: { count: number }[] }
 
 export default function AdminRoles() {
   const [roles, setRoles] = useState<RoleRow[] | null>(null)
@@ -13,7 +13,7 @@ export default function AdminRoles() {
   const [editName, setEditName] = useState('')
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from('roles').select('id, name, responsibilities(count)').order('name')
+    const { data, error } = await supabase.from('roles').select('id, name, can_manage_setlist, responsibilities(count)').order('name')
     if (error) return setError(error.message)
     setRoles(data as unknown as RoleRow[])
   }, [])
@@ -38,6 +38,13 @@ export default function AdminRoles() {
     const { error } = await supabase.from('roles').update({ name: editName.trim() }).eq('id', id)
     if (error) return setError(friendly(error.message, error.code))
     setEditId(null)
+    load()
+  }
+
+  async function toggleSetlist(role: RoleRow) {
+    setError(null)
+    const { error } = await supabase.from('roles').update({ can_manage_setlist: !role.can_manage_setlist }).eq('id', role.id)
+    if (error) return setError(error.message)
     load()
   }
 
@@ -71,6 +78,10 @@ export default function AdminRoles() {
                 <div>
                   <p className="font-medium">{r.name}</p>
                   <p className="text-sm text-slate-600">{r.responsibilities[0]?.count ?? 0} pessoa(s)</p>
+                  <label className="mt-2 flex min-h-9 items-center gap-2 text-sm">
+                    <input type="checkbox" className="h-5 w-5 accent-indigo-600" checked={r.can_manage_setlist} onChange={() => toggleSetlist(r)} />
+                    Monta o repertório dos eventos
+                  </label>
                 </div>
               )}
               <div className="ml-auto flex gap-2">

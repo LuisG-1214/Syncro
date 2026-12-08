@@ -10,6 +10,7 @@ import AdminTeam from './pages/admin/AdminTeam'
 import AdminRoles from './pages/admin/AdminRoles'
 import AdminLayout from './pages/admin/AdminLayout'
 import Account from './pages/Account'
+import EventPage from './pages/EventPage'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
         <Route index element={<MySchedules />} />
         <Route path="indisponibilidades" element={<Unavailabilities />} />
         <Route path="conta" element={<Account />} />
+        <Route path="eventos/:id" element={<EventPage />} />
         <Route path="admin" element={<RequireAdmin />}>
           <Route element={<AdminLayout />}>
             <Route index element={<Navigate to="eventos" replace />} />
