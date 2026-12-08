@@ -21,6 +21,14 @@ O layout é mobile-first, com navegação fixa embaixo. O app tem manifest, íco
 
 A instalação só funciona em HTTPS (ou localhost). Teste o comportamento instalado com `npm run build && npm run preview`.
 
+## Publicar no Netlify
+
+O projeto já tem `netlify.toml` (build `npm run build`, pasta `dist`) e `public/_redirects` (todas as rotas caem no `index.html`, então recarregar `/admin/equipe` não dá 404).
+
+1. Conecte o repositório no Netlify e escolha esta branch.
+2. Em **Site configuration → Environment variables**, crie `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. No Supabase, em **Authentication → URL Configuration**, coloque o endereço do Netlify em *Site URL* e em *Redirect URLs* (usado no link de "Esqueci a senha").
+
 ## Telas
 
 | Rota | Quem vê | O que faz |
