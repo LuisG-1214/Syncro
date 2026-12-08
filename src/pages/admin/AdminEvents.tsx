@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { formatDateTime, localInputToIso } from '../../lib/format'
-import { Empty, ErrorBox, PageHeader } from '../../components/ui'
+import { Empty, ErrorBox, PageHeader, Segmented, Sheet } from '../../components/ui'
+import { ChevronRightIcon, PlusIcon } from '../../components/icons'
 import { Loading } from '../../components/Guards'
 
 type EventRow = {
@@ -65,12 +66,11 @@ export default function AdminEvents() {
     <div>
       <PageHeader
         title="Eventos"
-        subtitle="Crie eventos e monte a escala de cada um."
-        actions={<button className="btn btn-primary" onClick={() => setOpen(!open)}>{open ? 'Fechar' : 'Novo evento'}</button>}
+        actions={<button className="btn btn-primary" onClick={() => setOpen(true)}><PlusIcon width={18} height={18} /> Novo</button>}
       />
       <ErrorBox message={error} />
-      {open && (
-        <form onSubmit={onSubmit} className="card mb-6 grid gap-4 sm:grid-cols-2">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Novo evento">
+        <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="label" htmlFor="title">Título</label>
             <input id="title" className="input" required maxLength={150} value={form.title} onChange={set('title')} placeholder="Culto de domingo" />
@@ -92,14 +92,15 @@ export default function AdminEvents() {
             <textarea id="description" className="input" rows={3} value={form.description} onChange={set('description')} />
           </div>
           <div className="sm:col-span-2">
-            <button className="btn btn-primary" disabled={busy}>Criar e montar escala</button>
+            <button className="btn btn-primary w-full" disabled={busy}>Criar e montar escala</button>
           </div>
         </form>
-      )}
-      <div className="mb-3 flex gap-1 text-sm">
-        <button className={`rounded px-3 py-1 ${!showPast ? 'bg-indigo-600 text-white' : 'text-slate-600'}`} onClick={() => setShowPast(false)}>Próximos</button>
-        <button className={`rounded px-3 py-1 ${showPast ? 'bg-indigo-600 text-white' : 'text-slate-600'}`} onClick={() => setShowPast(true)}>Anteriores</button>
-      </div>
+      </Sheet>
+      <Segmented
+        value={showPast ? 'past' : 'next'}
+        onChange={(v) => setShowPast(v === 'past')}
+        options={[{ value: 'next', label: 'Próximos' }, { value: 'past', label: 'Anteriores' }]}
+      />
       {rows === null ? (
         <Loading />
       ) : rows.length === 0 ? (
@@ -110,20 +111,21 @@ export default function AdminEvents() {
             const count = (s: string) => ev.event_musicians.filter((m) => m.status === s).length
             return (
               <li key={ev.id}>
-                <Link to={`/admin/eventos/${ev.id}`} className="card flex flex-wrap items-center justify-between gap-3 hover:border-indigo-300">
-                  <div>
-                    <p className="font-semibold">{ev.title}</p>
+                <Link to={`/admin/eventos/${ev.id}`} className="card flex items-center gap-3 active:bg-slate-50">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{ev.title}</p>
                     <p className="text-sm text-slate-600">
                       {formatDateTime(ev.starts_at)}
                       {ev.location && ` · ${ev.location}`}
                     </p>
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+                      <span>{ev.event_musicians.length} escalados</span>
+                      <span className="text-emerald-700">{count('confirmed')} ok</span>
+                      <span className="text-amber-700">{count('pending')} pendentes</span>
+                      <span className="text-rose-700">{count('declined')} recusados</span>
+                    </div>
                   </div>
-                  <div className="flex gap-3 text-xs text-slate-600">
-                    <span>{ev.event_musicians.length} escalados</span>
-                    <span className="text-emerald-700">{count('confirmed')} confirmados</span>
-                    <span className="text-amber-700">{count('pending')} pendentes</span>
-                    <span className="text-rose-700">{count('declined')} recusados</span>
-                  </div>
+                  <ChevronRightIcon className="shrink-0 text-slate-400" />
                 </Link>
               </li>
             )

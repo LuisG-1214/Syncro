@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { formatDateTime } from '../lib/format'
-import { Empty, ErrorBox, PageHeader, StatusBadge } from '../components/ui'
+import { Empty, ErrorBox, PageHeader, Segmented, StatusBadge } from '../components/ui'
+import { ClockIcon, PinIcon } from '../components/icons'
 import { Loading } from '../components/Guards'
+import InstallBanner from '../components/InstallBanner'
 
 const QUERY = `id, status,
   events!inner(id, title, description, location, starts_at, ends_at),
@@ -67,15 +69,15 @@ export default function MySchedules() {
 
   return (
     <div>
+      <InstallBanner />
       <PageHeader
         title="Minhas escalas"
-        subtitle="Confirme ou recuse os eventos para os quais você foi escalado."
-        actions={
-          <div className="flex gap-1 rounded-md border border-slate-200 bg-white p-1 text-sm">
-            <button className={`rounded px-3 py-1 ${!showPast ? 'bg-indigo-600 text-white' : 'text-slate-600'}`} onClick={() => setShowPast(false)}>Próximas</button>
-            <button className={`rounded px-3 py-1 ${showPast ? 'bg-indigo-600 text-white' : 'text-slate-600'}`} onClick={() => setShowPast(true)}>Anteriores</button>
-          </div>
-        }
+        subtitle="Confirme ou recuse os eventos em que você foi escalado."
+      />
+      <Segmented
+        value={showPast ? 'past' : 'next'}
+        onChange={(v) => setShowPast(v === 'past')}
+        options={[{ value: 'next', label: 'Próximas' }, { value: 'past', label: 'Anteriores' }]}
       />
       <ErrorBox message={error} />
       {rows === null ? (
@@ -86,36 +88,35 @@ export default function MySchedules() {
         <ul className="space-y-3">
           {rows.map((r) => (
             <li key={r.id} className="card">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="font-semibold">{r.events.title}</h2>
-                    <StatusBadge status={r.status} />
-                  </div>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {formatDateTime(r.events.starts_at)}
-                    {r.events.location && ` · ${r.events.location}`}
-                  </p>
-                  <p className="mt-1 text-sm">
-                    Sua função: <span className="font-medium">{r.responsibilities.roles?.name ?? '—'}</span>
-                  </p>
-                  {r.events.description && <p className="mt-2 text-sm text-slate-700">{r.events.description}</p>}
-                </div>
-                {!showPast && (
-                  <div className="flex gap-2">
-                    <button className="btn btn-primary" disabled={busyId === r.id || r.status === 'confirmed'} onClick={() => setStatus(r.id, 'confirmed')}>Confirmar</button>
-                    <button className="btn btn-secondary" disabled={busyId === r.id || r.status === 'declined'} onClick={() => setStatus(r.id, 'declined')}>Recusar</button>
-                  </div>
-                )}
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-semibold leading-snug">{r.events.title}</h2>
+                <StatusBadge status={r.status} />
               </div>
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-600">
+                <ClockIcon width={16} height={16} className="shrink-0" /> {formatDateTime(r.events.starts_at)}
+              </p>
+              {r.events.location && (
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
+                  <PinIcon width={16} height={16} className="shrink-0" /> {r.events.location}
+                </p>
+              )}
+              <p className="mt-2 inline-block rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-700">
+                {r.responsibilities.roles?.name ?? '—'}
+              </p>
+              {r.events.description && <p className="mt-2 text-sm text-slate-700">{r.events.description}</p>}
+              {!showPast && (
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <button className="btn btn-secondary" disabled={busyId === r.id || r.status === 'declined'} onClick={() => setStatus(r.id, 'declined')}>Recusar</button>
+                  <button className="btn btn-primary" disabled={busyId === r.id || r.status === 'confirmed'} onClick={() => setStatus(r.id, 'confirmed')}>Confirmar</button>
+                </div>
+              )}
               {team[r.events.id] && team[r.events.id].length > 1 && (
-                <details className="mt-3 text-sm">
-                  <summary className="cursor-pointer text-slate-600">Equipe do evento ({team[r.events.id].length})</summary>
+                <details className="mt-3 border-t border-slate-100 pt-3 text-sm">
+                  <summary className="cursor-pointer py-1 text-slate-600">Equipe do evento ({team[r.events.id].length})</summary>
                   <ul className="mt-2 space-y-1">
                     {team[r.events.id].map((m, i) => (
-                      <li key={i} className="flex items-center gap-2">
-                        <span>{m.responsibilities?.users?.name}</span>
-                        <span className="text-slate-500">· {m.responsibilities?.roles?.name}</span>
+                      <li key={i} className="flex items-center gap-2 py-0.5">
+                        <span className="min-w-0 flex-1 truncate">{m.responsibilities?.users?.name} <span className="text-slate-500">· {m.responsibilities?.roles?.name}</span></span>
                         <StatusBadge status={m.status} />
                       </li>
                     ))}

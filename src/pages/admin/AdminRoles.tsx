@@ -51,10 +51,10 @@ export default function AdminRoles() {
 
   return (
     <div>
-      <PageHeader title="Funções" subtitle="Instrumentos e papéis da equipe (ex.: Violão, Bateria, Vocal, Som)." />
+      <PageHeader title="Funções" subtitle="Instrumentos e papéis (Violão, Bateria, Vocal, Som…)." />
       <ErrorBox message={error} />
       <form onSubmit={create} className="card mb-6 flex gap-2">
-        <input className="input flex-1" required maxLength={50} placeholder="Nova função" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="input min-w-0 flex-1" required maxLength={50} placeholder="Nova função" value={name} onChange={(e) => setName(e.target.value)} />
         <button className="btn btn-primary">Adicionar</button>
       </form>
       {roles === null ? (
@@ -64,25 +64,25 @@ export default function AdminRoles() {
       ) : (
         <ul className="space-y-2">
           {roles.map((r) => (
-            <li key={r.id} className="card flex items-center justify-between gap-3">
+            <li key={r.id} className="card flex flex-wrap items-center justify-between gap-3">
               {editId === r.id ? (
-                <input className="input flex-1" maxLength={50} value={editName} onChange={(e) => setEditName(e.target.value)} autoFocus />
+                <input className="input w-full" maxLength={50} value={editName} onChange={(e) => setEditName(e.target.value)} autoFocus />
               ) : (
                 <div>
                   <p className="font-medium">{r.name}</p>
                   <p className="text-sm text-slate-600">{r.responsibilities[0]?.count ?? 0} pessoa(s)</p>
                 </div>
               )}
-              <div className="flex gap-2">
+              <div className="ml-auto flex gap-2">
                 {editId === r.id ? (
                   <>
-                    <button className="btn btn-primary" onClick={() => rename(r.id)}>Salvar</button>
-                    <button className="btn btn-secondary" onClick={() => setEditId(null)}>Cancelar</button>
+                    <button className="btn btn-primary btn-sm" onClick={() => rename(r.id)}>Salvar</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => setEditId(null)}>Cancelar</button>
                   </>
                 ) : (
                   <>
-                    <button className="btn btn-secondary" onClick={() => { setEditId(r.id); setEditName(r.name) }}>Renomear</button>
-                    <button className="btn btn-secondary" onClick={() => remove(r)}>Excluir</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => { setEditId(r.id); setEditName(r.name) }}>Renomear</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => remove(r)}>Excluir</button>
                   </>
                 )}
               </div>

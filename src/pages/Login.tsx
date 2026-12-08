@@ -54,8 +54,9 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="pt-safe pb-safe flex min-h-dvh items-center justify-center px-4">
       <div className="w-full max-w-sm">
+        <img src="/icon.svg" alt="" className="mx-auto mb-3 h-16 w-16" />
         <h1 className="mb-1 text-center text-3xl font-bold text-indigo-700">Syncro</h1>
         <p className="mb-6 text-center text-sm text-slate-600">Escalas da equipe de música</p>
         <form onSubmit={onSubmit} className="card space-y-4">
@@ -89,7 +90,7 @@ export default function Login() {
           <button type="submit" className="btn btn-primary w-full" disabled={busy}>
             {busy ? 'Aguarde…' : mode === 'login' ? 'Entrar' : mode === 'signup' ? 'Criar conta' : 'Enviar link'}
           </button>
-          <div className="flex justify-between text-sm">
+          <div className="flex justify-between text-sm [&>button]:min-h-11">
             {mode === 'login' ? (
               <>
                 <button type="button" className="text-indigo-700 hover:underline" onClick={() => setMode('signup')}>Criar conta</button>

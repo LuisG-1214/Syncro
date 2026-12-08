@@ -55,7 +55,7 @@ export default function AdminTeam() {
 
   return (
     <div>
-      <PageHeader title="Equipe" subtitle="Quem se cadastra no app aparece aqui. Atribua as funções que cada pessoa toca." />
+      <PageHeader title="Equipe" subtitle="Quem cria conta aparece aqui. Atribua o que cada um toca." />
       <ErrorBox message={error} />
       {roles.length === 0 && members && (
         <p className="mb-4 text-sm text-slate-600">
@@ -71,20 +71,20 @@ export default function AdminTeam() {
             const available = roles.filter((r) => !m.responsibilities.some((x) => x.role_id === r.id))
             return (
               <li key={m.id} className={`card ${m.is_active ? '' : 'opacity-60'}`}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                <div>
+                  <div className="min-w-0">
                     <p className="font-semibold">
                       {m.name}
                       {m.is_admin && <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">Admin</span>}
                       {!m.is_active && <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">Inativo</span>}
                     </p>
-                    <p className="text-sm text-slate-600">{m.email}</p>
+                    <p className="truncate text-sm text-slate-600">{m.email}</p>
                   </div>
-                  <div className="flex gap-2">
-                    <button className="btn btn-secondary" disabled={isMe} title={isMe ? 'Você não pode tirar o seu próprio acesso' : ''} onClick={() => toggle(m, 'is_admin')}>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button className="btn btn-secondary btn-sm" disabled={isMe} title={isMe ? 'Você não pode tirar o seu próprio acesso' : ''} onClick={() => toggle(m, 'is_admin')}>
                       {m.is_admin ? 'Tirar admin' : 'Tornar admin'}
                     </button>
-                    <button className="btn btn-secondary" disabled={isMe} onClick={() => toggle(m, 'is_active')}>
+                    <button className="btn btn-secondary btn-sm" disabled={isMe} onClick={() => toggle(m, 'is_active')}>
                       {m.is_active ? 'Desativar' : 'Reativar'}
                     </button>
                   </div>
@@ -93,18 +93,18 @@ export default function AdminTeam() {
                   {m.responsibilities.map((r) => (
                     <span key={r.id} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm">
                       {r.roles?.name}
-                      <button className="text-slate-500 hover:text-rose-600" aria-label={`Remover ${r.roles?.name}`} onClick={() => removeRole(r.id)}>×</button>
+                      <button className="-mr-1 px-1 text-lg leading-none text-slate-500 hover:text-rose-600" aria-label={`Remover ${r.roles?.name}`} onClick={() => removeRole(r.id)}>×</button>
                     </span>
                   ))}
                   {available.length > 0 && (
-                    <span className="inline-flex gap-1">
-                      <select className="input w-auto! py-1!" value={adding[m.id] ?? ''} onChange={(e) => setAdding({ ...adding, [m.id]: e.target.value })}>
+                    <span className="flex w-full gap-2">
+                      <select className="input flex-1" value={adding[m.id] ?? ''} onChange={(e) => setAdding({ ...adding, [m.id]: e.target.value })}>
                         <option value="">+ função</option>
                         {available.map((r) => (
                           <option key={r.id} value={r.id}>{r.name}</option>
                         ))}
                       </select>
-                      <button className="btn btn-secondary py-1!" disabled={!adding[m.id]} onClick={() => addRole(m.id)}>Adicionar</button>
+                      <button className="btn btn-secondary" disabled={!adding[m.id]} onClick={() => addRole(m.id)}>Adicionar</button>
                     </span>
                   )}
                 </div>

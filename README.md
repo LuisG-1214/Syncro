@@ -12,6 +12,15 @@ npm run dev
 
 Abra http://localhost:5173. Use só a chave **publicável** (`sb_publishable_...`); a segurança fica nas políticas RLS do banco.
 
+## App instalável (PWA)
+
+O layout é mobile-first, com navegação fixa embaixo. O app tem manifest, ícones e service worker (vite-plugin-pwa), então pode ser instalado:
+
+- **Android (Chrome)** e **computador (Chrome/Edge)**: botão "Instalar" no aviso da tela inicial ou em **Conta**.
+- **iPhone (Safari)**: Compartilhar → Adicionar à Tela de Início (as instruções aparecem em **Conta**).
+
+A instalação só funciona em HTTPS (ou localhost). Teste o comportamento instalado com `npm run build && npm run preview`.
+
 ## Telas
 
 | Rota | Quem vê | O que faz |
@@ -19,6 +28,7 @@ Abra http://localhost:5173. Use só a chave **publicável** (`sb_publishable_...
 | `/login` | todos | Entrar, criar conta (com nome) e recuperar senha |
 | `/` | logado | Minhas escalas: confirmar ou recusar; ver a equipe do evento |
 | `/indisponibilidades` | logado | Cadastrar e remover períodos em que não pode tocar |
+| `/conta` | logado | Editar o nome, instalar o app e sair |
 | `/admin/eventos` | admin | Criar eventos e ver o resumo de confirmações |
 | `/admin/eventos/:id` | admin | Editar/excluir evento e montar a escala por função, com aviso de indisponibilidade |
 | `/admin/equipe` | admin | Atribuir funções às pessoas, tornar admin, desativar |

@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import type { Tables } from '../../lib/database.types'
 import { formatDate, formatDateTime, isoToLocalDate, localInputToIso } from '../../lib/format'
-import { Empty, ErrorBox, PageHeader, StatusBadge } from '../../components/ui'
+import { Empty, ErrorBox, PageHeader, Sheet, StatusBadge } from '../../components/ui'
+import { ChevronLeftIcon } from '../../components/icons'
 import { Loading } from '../../components/Guards'
 
 type Assigned = {
@@ -153,21 +154,18 @@ export default function AdminEventDetail() {
 
   return (
     <div>
-      <Link to="/admin/eventos" className="text-sm text-indigo-700 hover:underline">← Eventos</Link>
+      <Link to="/admin/eventos" className="-ml-1 mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-indigo-700">
+        <ChevronLeftIcon width={18} height={18} /> Eventos
+      </Link>
       <PageHeader
         title={event.title}
         subtitle={`${formatDateTime(event.starts_at)}${event.location ? ` · ${event.location}` : ''}`}
-        actions={
-          <div className="flex gap-2">
-            <button className="btn btn-secondary" onClick={() => setEditing(!editing)}>{editing ? 'Cancelar' : 'Editar'}</button>
-            <button className="btn btn-danger" onClick={deleteEvent}>Excluir</button>
-          </div>
-        }
+        actions={<button className="btn btn-secondary btn-sm" onClick={() => setEditing(true)}>Editar</button>}
       />
       <ErrorBox message={error} />
 
-      {editing && (
-        <form onSubmit={saveEvent} className="card mb-6 grid gap-4 sm:grid-cols-2">
+      <Sheet open={editing} onClose={() => setEditing(false)} title="Editar evento">
+        <form onSubmit={saveEvent} className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="label">Título</label>
             <input className="input" required maxLength={150} value={form.title} onChange={set('title')} />
@@ -188,19 +186,20 @@ export default function AdminEventDetail() {
             <label className="label">Descrição</label>
             <textarea className="input" rows={3} value={form.description} onChange={set('description')} />
           </div>
-          <div className="sm:col-span-2">
-            <button className="btn btn-primary">Salvar</button>
+          <div className="grid gap-2 sm:col-span-2">
+            <button className="btn btn-primary w-full">Salvar</button>
+            <button type="button" className="btn w-full text-rose-700 hover:bg-rose-50" onClick={deleteEvent}>Excluir evento</button>
           </div>
         </form>
-      )}
+      </Sheet>
 
-      {!editing && event.description && <p className="mb-6 text-sm text-slate-700">{event.description}</p>}
+      {event.description && <p className="mb-6 text-sm text-slate-700">{event.description}</p>}
 
       <h2 className="mb-3 text-lg font-semibold">Escala</h2>
       <form onSubmit={add} className="card mb-4">
         <label className="label" htmlFor="resp">Escalar músico</label>
-        <div className="flex flex-wrap gap-2">
-          <select id="resp" className="input flex-1" value={selected} onChange={(e) => setSelected(e.target.value)}>
+        <div className="grid gap-2">
+          <select id="resp" className="input" value={selected} onChange={(e) => setSelected(e.target.value)}>
             <option value="">Escolha a pessoa e a função…</option>
             {options.map(([role, list]) => (
               <optgroup key={role} label={role}>
@@ -213,7 +212,7 @@ export default function AdminEventDetail() {
               </optgroup>
             ))}
           </select>
-          <button className="btn btn-primary" disabled={!selected}>Adicionar</button>
+          <button className="btn btn-primary w-full" disabled={!selected}>Adicionar à escala</button>
         </div>
         {selectedWarning && (
           <p className="mt-2 text-sm text-amber-700">Atenção: {selectedResp?.users?.name} marcou indisponibilidade em {selectedWarning}.</p>
@@ -232,9 +231,9 @@ export default function AdminEventDetail() {
           {[...assigned]
             .sort((a, b) => (a.responsibilities?.roles?.name ?? '').localeCompare(b.responsibilities?.roles?.name ?? ''))
             .map((a) => (
-              <li key={a.id} className="card flex flex-wrap items-center justify-between gap-3">
+              <li key={a.id} className="card">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{a.responsibilities?.users?.name}</span>
                     <StatusBadge status={a.status} />
                   </div>
@@ -243,11 +242,11 @@ export default function AdminEventDetail() {
                     <p className="text-sm text-amber-700">⚠ Indisponível: {unavailable[a.responsibilities.user_id]}</p>
                   )}
                 </div>
-                <div className="flex gap-2">
+                <div className="mt-3 flex justify-end gap-2">
                   {a.status !== 'pending' && (
-                    <button className="btn btn-secondary" onClick={() => resetStatus(a.id)}>Voltar para pendente</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => resetStatus(a.id)}>Voltar para pendente</button>
                   )}
-                  <button className="btn btn-secondary" onClick={() => removeAssigned(a.id)}>Remover</button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => removeAssigned(a.id)}>Remover</button>
                 </div>
               </li>
             ))}

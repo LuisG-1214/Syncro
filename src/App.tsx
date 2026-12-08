@@ -8,6 +8,8 @@ import AdminEvents from './pages/admin/AdminEvents'
 import AdminEventDetail from './pages/admin/AdminEventDetail'
 import AdminTeam from './pages/admin/AdminTeam'
 import AdminRoles from './pages/admin/AdminRoles'
+import AdminLayout from './pages/admin/AdminLayout'
+import Account from './pages/Account'
 
 export default function App() {
   return (
@@ -16,12 +18,15 @@ export default function App() {
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route index element={<MySchedules />} />
         <Route path="indisponibilidades" element={<Unavailabilities />} />
+        <Route path="conta" element={<Account />} />
         <Route path="admin" element={<RequireAdmin />}>
-          <Route index element={<Navigate to="eventos" replace />} />
-          <Route path="eventos" element={<AdminEvents />} />
+          <Route element={<AdminLayout />}>
+            <Route index element={<Navigate to="eventos" replace />} />
+            <Route path="eventos" element={<AdminEvents />} />
+            <Route path="equipe" element={<AdminTeam />} />
+            <Route path="funcoes" element={<AdminRoles />} />
+          </Route>
           <Route path="eventos/:id" element={<AdminEventDetail />} />
-          <Route path="equipe" element={<AdminTeam />} />
-          <Route path="funcoes" element={<AdminRoles />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

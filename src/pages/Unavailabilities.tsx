@@ -56,9 +56,9 @@ export default function Unavailabilities() {
 
   return (
     <div>
-      <PageHeader title="Indisponibilidades" subtitle="Avise os dias em que você não pode tocar. O admin vê isso ao montar a escala." />
+      <PageHeader title="Indisponibilidades" subtitle="Avise os dias em que você não pode tocar." />
       <ErrorBox message={error} />
-      <form onSubmit={onSubmit} className="card mb-6 grid gap-4 sm:grid-cols-[1fr_1fr_2fr_auto] sm:items-end">
+      <form onSubmit={onSubmit} className="card mb-6 grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="start">De</label>
           <input id="start" type="date" className="input" required min={todayLocal()} value={start} onChange={(e) => setStart(e.target.value)} />
@@ -67,11 +67,11 @@ export default function Unavailabilities() {
           <label className="label" htmlFor="end">Até</label>
           <input id="end" type="date" className="input" min={start || todayLocal()} value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
-        <div>
+        <div className="col-span-2">
           <label className="label" htmlFor="reason">Motivo (opcional)</label>
           <input id="reason" className="input" maxLength={255} value={reason} onChange={(e) => setReason(e.target.value)} />
         </div>
-        <button className="btn btn-primary" disabled={busy}>Adicionar</button>
+        <button className="btn btn-primary col-span-2" disabled={busy}>Adicionar</button>
       </form>
       {rows === null ? (
         <Loading />
@@ -87,7 +87,7 @@ export default function Unavailabilities() {
                 </p>
                 {u.reason && <p className="text-sm text-slate-600">{u.reason}</p>}
               </div>
-              <button className="btn btn-secondary" onClick={() => remove(u.id)}>Remover</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => remove(u.id)}>Remover</button>
             </li>
           ))}
         </ul>
