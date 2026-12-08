@@ -25,13 +25,13 @@ A instalação só funciona em HTTPS (ou localhost). Teste o comportamento insta
 
 | Rota | Quem vê | O que faz |
 |---|---|---|
-| `/login` | todos | Entrar, criar conta (com nome) e recuperar senha |
+| `/login` | todos | Entrar e recuperar senha (contas são criadas pelo admin) |
 | `/` | logado | Minhas escalas: confirmar ou recusar; ver a equipe do evento |
 | `/indisponibilidades` | logado | Cadastrar e remover períodos em que não pode tocar |
-| `/conta` | logado | Editar o nome, instalar o app e sair |
+| `/conta` | logado | Editar o nome, trocar a senha, instalar o app e sair |
 | `/admin/eventos` | admin | Criar eventos e ver o resumo de confirmações |
 | `/admin/eventos/:id` | admin | Editar/excluir evento e montar a escala por função, com aviso de indisponibilidade |
-| `/admin/equipe` | admin | Atribuir funções às pessoas, tornar admin, desativar |
+| `/admin/equipe` | admin | Cadastrar pessoas (nome, e-mail, senha temporária, funções), tornar admin, desativar |
 | `/admin/funcoes` | admin | Cadastrar, renomear e excluir funções |
 
 As rotas de admin só escondem as telas; quem garante as permissões é o RLS (`public.is_admin()`).
@@ -45,9 +45,15 @@ npx supabase login
 npm run gen:types
 ```
 
+## Cadastro de usuários
+
+O admin cadastra as pessoas em **Equipe → Novo**. Isso chama a Edge Function `admin-create-user` (`supabase/functions/`), que confere se quem chamou é admin e cria a conta no Auth já confirmada, com a senha temporária e as funções escolhidas. Para publicar uma nova versão: `npx supabase functions deploy admin-create-user --project-ref pspgnrpfqcbpkvlxbiax`.
+
+Recomendado: desligar o cadastro público no painel do Supabase (Authentication → Sign In / Providers → *Allow new users to sign up*), já que só o admin cria contas.
+
 ## Primeiro uso
 
 1. Entre com a conta de admin.
 2. Cadastre as funções em **Funções** (Violão, Bateria, Vocal…).
-3. Peça para a equipe criar conta e atribua as funções em **Equipe**.
+3. Cadastre a equipe em **Equipe → Novo** e envie a senha temporária para cada pessoa.
 4. Crie um evento e escale as pessoas.

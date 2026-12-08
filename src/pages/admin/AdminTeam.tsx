@@ -5,6 +5,8 @@ import { useAuth } from '../../lib/auth'
 import type { Tables } from '../../lib/database.types'
 import { ErrorBox, PageHeader } from '../../components/ui'
 import { Loading } from '../../components/Guards'
+import { PlusIcon } from '../../components/icons'
+import NewMemberSheet from './NewMemberSheet'
 
 type Member = Tables<'users'> & { responsibilities: { id: string; role_id: string; roles: { name: string } | null }[] }
 
@@ -14,6 +16,7 @@ export default function AdminTeam() {
   const [roles, setRoles] = useState<Tables<'roles'>[]>([])
   const [error, setError] = useState<string | null>(null)
   const [adding, setAdding] = useState<Record<string, string>>({})
+  const [creating, setCreating] = useState(false)
 
   const load = useCallback(async () => {
     const [u, r] = await Promise.all([
@@ -55,7 +58,12 @@ export default function AdminTeam() {
 
   return (
     <div>
-      <PageHeader title="Equipe" subtitle="Quem cria conta aparece aqui. Atribua o que cada um toca." />
+      <PageHeader
+        title="Equipe"
+        subtitle="Cadastre as pessoas e atribua o que cada uma toca."
+        actions={<button className="btn btn-primary" onClick={() => setCreating(true)}><PlusIcon width={18} height={18} /> Novo</button>}
+      />
+      <NewMemberSheet open={creating} onClose={() => setCreating(false)} onCreated={load} roles={roles} />
       <ErrorBox message={error} />
       {roles.length === 0 && members && (
         <p className="mb-4 text-sm text-slate-600">

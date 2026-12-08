@@ -11,6 +11,9 @@ export default function Account() {
   const [name, setName] = useState(profile?.name ?? '')
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [pass, setPass] = useState('')
+  const [pass2, setPass2] = useState('')
+  const [passMsg, setPassMsg] = useState<string | null>(null)
 
   async function save(e: FormEvent) {
     e.preventDefault()
@@ -20,6 +23,18 @@ export default function Account() {
     if (error) return setError(error.message)
     await refreshProfile()
     setSaved(true)
+  }
+
+  async function changePassword(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    setPassMsg(null)
+    if (pass !== pass2) return setError('As senhas não conferem.')
+    const { error } = await supabase.auth.updateUser({ password: pass })
+    if (error) return setError(error.message)
+    setPass('')
+    setPass2('')
+    setPassMsg('Senha alterada.')
   }
 
   return (
@@ -34,6 +49,14 @@ export default function Account() {
         </div>
         <button className="btn btn-primary w-full" disabled={!name.trim() || name.trim() === profile?.name}>Salvar nome</button>
         {saved && <p className="text-center text-sm text-emerald-700">Nome atualizado.</p>}
+      </form>
+
+      <form onSubmit={changePassword} className="card space-y-3">
+        <h2 className="font-semibold">Trocar senha</h2>
+        <input type="password" className="input" placeholder="Nova senha" autoComplete="new-password" required minLength={6} value={pass} onChange={(e) => setPass(e.target.value)} />
+        <input type="password" className="input" placeholder="Repita a nova senha" autoComplete="new-password" required minLength={6} value={pass2} onChange={(e) => setPass2(e.target.value)} />
+        <button className="btn btn-secondary w-full">Trocar senha</button>
+        {passMsg && <p className="text-center text-sm text-emerald-700">{passMsg}</p>}
       </form>
 
       <section className="card space-y-3">
