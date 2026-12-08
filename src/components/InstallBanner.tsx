@@ -22,11 +22,11 @@ export default function InstallBanner() {
       <DownloadIcon className="shrink-0" />
       <p className="flex-1 text-sm">Instale o Syncro no seu celular para abrir como app.</p>
       {canPrompt ? (
-        <button className="btn btn-sm bg-white text-indigo-700" onClick={prompt}>Instalar</button>
+        <button className="btn btn-sm bg-surface text-indigo-700" onClick={prompt}>Instalar</button>
       ) : (
-        <Link to="/conta" className="btn btn-sm bg-white text-indigo-700">Como?</Link>
+        <Link to="/conta" className="btn btn-sm bg-surface text-indigo-700">Como?</Link>
       )}
-      <button className="px-1 text-lg leading-none text-indigo-100" aria-label="Dispensar" onClick={dismiss}>×</button>
+      <button className="px-1 text-lg leading-none text-white/80" aria-label="Dispensar" onClick={dismiss}>×</button>
     </div>
   )
 }

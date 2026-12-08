@@ -3,11 +3,13 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useInstall } from '../lib/install'
 import { DownloadIcon, ShareIcon } from '../components/icons'
-import { ErrorBox, PageHeader } from '../components/ui'
+import { ErrorBox, PageHeader, Segmented } from '../components/ui'
+import { useTheme, type ThemePref } from '../lib/theme'
 
 export default function Account() {
   const { profile, refreshProfile, signOut } = useAuth()
   const { installed, canPrompt, iosHint, prompt } = useInstall()
+  const { pref, setPref } = useTheme()
   const [name, setName] = useState(profile?.name ?? '')
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -50,6 +52,16 @@ export default function Account() {
         <button className="btn btn-primary w-full" disabled={!name.trim() || name.trim() === profile?.name}>Salvar nome</button>
         {saved && <p className="text-center text-sm text-emerald-700">Nome atualizado.</p>}
       </form>
+
+      <section className="card">
+        <h2 className="mb-3 font-semibold">Aparência</h2>
+        <Segmented<ThemePref>
+          value={pref}
+          onChange={setPref}
+          options={[{ value: 'system', label: 'Automático' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Escuro' }]}
+        />
+        <p className="-mt-2 text-xs text-slate-500">Automático segue o tema do seu celular.</p>
+      </section>
 
       <form onSubmit={changePassword} className="card space-y-3">
         <h2 className="font-semibold">Trocar senha</h2>

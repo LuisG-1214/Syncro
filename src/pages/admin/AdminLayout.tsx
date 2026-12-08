@@ -16,7 +16,7 @@ export default function AdminLayout() {
             to={t.to}
             end={t.to !== '/admin/eventos'}
             className={({ isActive }) =>
-              `rounded-lg py-2 text-center text-sm font-medium ${isActive ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`
+              `rounded-lg py-2 text-center text-sm font-medium ${isActive ? 'bg-surface text-indigo-700 shadow-sm' : 'text-slate-600'}`
             }
           >
             {t.label}

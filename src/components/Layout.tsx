@@ -1,12 +1,14 @@
 import type { ComponentType, SVGProps } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { useAuth } from '../lib/auth'
-import { BlockIcon, CalendarIcon, ShieldIcon, UserIcon } from './icons'
+import { BlockIcon, CalendarIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from './icons'
+import { useTheme } from '../lib/theme'
 
 type Tab = { to: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; end?: boolean }
 
 export default function Layout() {
   const { profile } = useAuth()
+  const { resolved, setPref } = useTheme()
   const isAdmin = profile?.is_admin && profile.is_active
 
   const tabs: Tab[] = [
@@ -18,12 +20,20 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="pt-safe sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="pt-safe sticky top-0 z-20 border-b border-slate-200 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2">
             <img src="/icon.svg" alt="" className="h-8 w-8" />
             <span className="text-lg font-bold text-indigo-700">Syncro</span>
           </Link>
+          <div className="flex items-center gap-1">
+          <button
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
+            aria-label={resolved === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'}
+            onClick={() => setPref(resolved === 'dark' ? 'light' : 'dark')}
+          >
+            {resolved === 'dark' ? <SunIcon width={20} height={20} /> : <MoonIcon width={20} height={20} />}
+          </button>
           <Link
             to="/conta"
             aria-label="Minha conta"
@@ -31,6 +41,7 @@ export default function Layout() {
           >
             {profile?.name?.[0]?.toUpperCase() ?? '?'}
           </Link>
+          </div>
         </div>
       </header>
 
@@ -39,7 +50,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-surface/95 backdrop-blur">
         <ul className="mx-auto flex max-w-xl">
           {tabs.map(({ to, label, icon: Icon, end }) => (
             <li key={to} className="flex-1">

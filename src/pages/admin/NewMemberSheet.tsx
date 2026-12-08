@@ -110,7 +110,7 @@ export default function NewMemberSheet({ open, onClose, onCreated, roles }: Prop
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggleRole(r.id)}
-                      className={`min-h-9 rounded-full border px-3 text-sm ${on ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700'}`}
+                      className={`min-h-9 rounded-full border px-3 text-sm ${on ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-surface text-slate-700'}`}
                     >
                       {r.name}
                     </button>

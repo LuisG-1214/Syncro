@@ -39,7 +39,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`rounded-lg py-2 text-sm font-medium ${value === o.value ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}
+          className={`rounded-lg py-2 text-sm font-medium ${value === o.value ? 'bg-surface text-indigo-700 shadow-sm' : 'text-slate-600'}`}
         >
           {o.label}
         </button>
@@ -53,8 +53,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
-      <div className="pb-safe relative max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-4 shadow-xl sm:rounded-3xl">
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="pb-safe relative max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-surface p-4 shadow-xl sm:rounded-3xl">
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" />
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
